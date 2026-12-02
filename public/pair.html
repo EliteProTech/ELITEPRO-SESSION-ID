@@ -32,6 +32,8 @@
     .pairing-layout>.panel{min-width:0;padding:16px;border:1px solid #ffffff12;border-radius:19px;background:linear-gradient(155deg,#111513,#0c0e0f)}
     .pairing-layout>.panel[hidden]{display:none}
     .pairing-layout .instructions{margin-top:10px}
+    .desktop-scan-instructions{display:none}
+    @media(min-width:900px){.desktop-scan-instructions{display:block}.mobile-scan-instructions{display:none}}
     .pairing-layout .qr-wrap{min-height:230px}
     .pairing-layout .qr-start-row{margin-top:10px}
     .card-kicker{display:inline-flex;align-items:center;gap:8px;margin:0 0 10px;color:#c5cbc6;font-size:.7rem;font-weight:800;letter-spacing:.15em;text-transform:uppercase}
@@ -126,6 +128,7 @@
           <button class="button secondary" id="copy-code" type="button">Copy code</button>
         </div>
         <p class="instructions"><strong>On your phone:</strong> WhatsApp → Linked devices → Link a device → Link with phone number instead.</p>
+        <p class="instructions desktop-scan-instructions"><strong>Scan steps:</strong> Open WhatsApp → Linked devices → Link a device, then scan the code. Keep credentials private; anyone with them can control your linked account.</p>
       </section>
       <section class="panel" id="panel-qr" role="tabpanel" aria-labelledby="tab-qr" hidden>
         <div class="qr-wrap" id="qr-wrap">
@@ -135,7 +138,7 @@
         <div class="qr-start-row"><button class="button generate" id="start-qr" type="button">Start QR pairing</button></div>
         <div class="status-line" id="qr-status" data-kind="info" role="status" aria-live="polite"><span class="status-dot"></span><span id="qr-status-text">Ready when you are.</span></div>
         <div class="qr-actions"><button class="button secondary" id="refresh-qr" type="button" hidden>Get a new QR code</button></div>
-        <p class="instructions"><strong>Scan steps:</strong> Open WhatsApp → Linked devices → Link a device, then scan the code. Keep credentials private; anyone with them can control your linked account.</p>
+        <p class="instructions mobile-scan-instructions"><strong>Scan steps:</strong> Open WhatsApp → Linked devices → Link a device, then scan the code. Keep credentials private; anyone with them can control your linked account.</p>
       </section>
       </div>
 
