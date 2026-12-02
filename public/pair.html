@@ -23,8 +23,8 @@
     .eyebrow{margin:0 0 2px;color:#aeb4b0;font-size:.68rem;font-weight:800;letter-spacing:.19em;text-transform:uppercase}
     h1{margin:0;font-size:clamp(1.25rem,3vw,1.65rem);line-height:1.2;letter-spacing:-.04em;color:#f7f8f7}
     .community-links{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex:0 0 auto;flex-wrap:nowrap;white-space:nowrap}
-    .channel,.group-link{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;white-space:nowrap;word-break:keep-all;overflow-wrap:normal;line-height:1.2;gap:7px;color:#e7eae8;text-decoration:none;border:1px solid var(--line);background:#111416;border-radius:999px;padding:9px 13px;font-size:clamp(.62rem,2.4vw,.76rem);font-weight:750;transition:background .18s ease,border-color .18s ease,transform .18s ease}
-    .channel:hover,.group-link:hover{border-color:#59635d;background:#1a201c;transform:translateY(-1px)}
+    .channel{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;white-space:nowrap;word-break:keep-all;overflow-wrap:normal;line-height:1.2;gap:7px;color:#e7eae8;text-decoration:none;border:1px solid var(--line);background:#111416;border-radius:999px;padding:9px 13px;font-size:clamp(.62rem,2.4vw,.76rem);font-weight:750;transition:background .18s ease,border-color .18s ease,transform .18s ease}
+    .channel:hover{border-color:#59635d;background:#1a201c;transform:translateY(-1px)}
     .card{position:relative;overflow:hidden;width:100%;padding:clamp(20px,4vw,34px);border:1px solid #ffffff17;border-radius:26px;background:linear-gradient(145deg,#151719f5,#101214f7);box-shadow:0 28px 90px #0009}
     .card:before{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,#d5ddd788,transparent)}
     .card-heading{margin:0 0 24px}
@@ -35,7 +35,7 @@
     .tab{min-height:48px;border:1px solid transparent;border-radius:11px;color:#969da3;background:transparent;font-size:.88rem;font-weight:750;cursor:pointer;transition:.18s ease}
     .tab[aria-selected="true"]{background:#242927;border-color:#414a44;color:#f5f7f5;box-shadow:0 3px 12px #0005}
     .tab:hover:not([aria-selected="true"]){color:#e6e9e6;background:#ffffff06}
-    .tab:focus-visible,.button:focus-visible,input:focus-visible,.channel:focus-visible,.group-link:focus-visible{outline:2px solid #d7e0da;outline-offset:3px}
+    .tab:focus-visible,.button:focus-visible,input:focus-visible,.channel:focus-visible{outline:2px solid #d7e0da;outline-offset:3px}
     .panel[hidden]{display:none}
     .field-label{display:block;color:#e7eae8;font-size:.85rem;font-weight:750;margin-bottom:9px}
     .phone-row{display:flex;align-items:center;gap:12px;border:1px solid #343a3e;border-radius:15px;background:#0b0d0f;padding:0 16px;transition:border-color .18s ease,box-shadow .18s ease}
@@ -61,6 +61,8 @@
     .code{display:inline-block;max-width:100%;padding:13px 17px;border:1px dashed #a8b7ab88;border-radius:12px;background:#171c18;color:#f5f8f5;font:800 clamp(1.8rem,6vw,2.55rem)/1.2 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.16em;overflow-wrap:anywhere}
     .result-note{color:var(--muted);font-size:.8rem;margin:12px 0 16px}
     .qr-intro{margin:0 0 14px;color:var(--muted);font-size:.86rem}
+    .qr-start-row{display:flex;justify-content:center;margin:18px auto 0;max-width:340px}
+    .qr-start-row .button{margin:0}
     .qr-wrap{min-height:320px;display:grid;place-items:center;border:1px dashed #454c48;border-radius:18px;background:radial-gradient(circle at center,#171c19,#0b0d0e 72%);padding:18px}
     .qr-image{display:block;width:min(100%,280px);height:auto;aspect-ratio:1;object-fit:contain;padding:9px;border-radius:15px;background:#fff;box-shadow:0 12px 40px #0007}
     .qr-placeholder{text-align:center;color:#a0a8a2;max-width:31ch;font-size:.87rem}
@@ -70,13 +72,14 @@
     .status-line[data-kind="success"] .status-dot{background:var(--green);box-shadow:0 0 12px #25d36699}
     .status-line[data-kind="error"] .status-dot{background:var(--red);box-shadow:0 0 12px #ff747499}
     .qr-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+    .qr-start-row .button{min-height:52px}
     .instructions{margin:17px 0 0;padding:13px 15px;background:#ffffff06;border:1px solid #ffffff0b;border-radius:13px;color:#9ba39d;font-size:.78rem}
     .instructions strong{color:#e1e6e2}
     .spin{width:16px;height:16px;border:2px solid #11111145;border-top-color:#111;border-radius:50%;animation:spin .7s linear infinite}
     .button.secondary .spin{border-color:#ffffff55;border-top-color:#fff}
     @keyframes spin{to{transform:rotate(360deg)}}
-    @media(max-width:620px){body{padding:14px;place-items:start center}.shell{width:100%}.page-header{align-items:center;flex-direction:row;gap:8px;margin-bottom:16px}.brand-copy{flex:1 1 auto}.community-links{justify-content:flex-end;flex:0 0 auto}.channel,.group-link{padding:8px 9px;font-size:clamp(.58rem,2.5vw,.72rem)}.card{padding:21px 16px;border-radius:21px}.card-heading{margin-bottom:20px}.tabs{margin-bottom:19px}.tab{min-height:45px;font-size:.84rem}.qr-wrap{min-height:285px;padding:12px}.qr-image{width:min(100%,72vw,260px)}.qr-actions{grid-template-columns:1fr}.instructions{font-size:.74rem}}
-    @media(max-width:360px){.page-header{gap:5px}.brand-copy h1{font-size:clamp(.9rem,4.1vw,1.15rem);white-space:nowrap}.channel,.group-link{padding:7px 7px;font-size:clamp(.53rem,2.35vw,.64rem)}.card{padding:18px 13px}.code{font-size:1.65rem;letter-spacing:.1em}}
+    @media(max-width:620px){body{padding:12px;place-items:start center}.shell{width:100%;min-width:0}.page-header{align-items:center;flex-direction:row;flex-wrap:nowrap;gap:clamp(4px,1.5vw,8px);margin-bottom:16px}.brand-copy{flex:1 1 auto;min-width:0}.brand-copy h1{font-size:clamp(.82rem,4.1vw,1.25rem);white-space:nowrap;letter-spacing:-.045em}.community-links{justify-content:flex-end;flex:0 0 auto;min-width:0}.channel{padding:7px 8px;font-size:clamp(.54rem,2.5vw,.72rem)}.card{padding:21px 16px;border-radius:21px}.card-heading{margin-bottom:20px}.tabs{margin-bottom:19px}.tab{min-height:45px;font-size:.84rem}.qr-wrap{min-height:285px;padding:12px}.qr-image{width:min(100%,72vw,260px)}.qr-actions{grid-template-columns:1fr}.instructions{font-size:.74rem}}
+    @media(max-width:360px){body{padding:9px}.page-header{gap:4px}.brand-copy h1{font-size:clamp(.76rem,4vw,1rem);white-space:nowrap}.channel{padding:6px 6px;font-size:clamp(.48rem,2.35vw,.6rem);letter-spacing:-.02em}.card{padding:18px 13px}.code{font-size:1.65rem;letter-spacing:.1em}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
   </style>
 </head>
@@ -88,7 +91,6 @@
       </div>
       <nav class="community-links" aria-label="EliteProTech community">
         <a class="channel" href="https://whatsapp.com/channel/0029VaXaqHII1rcmdDBBsd3g" target="_blank" rel="noopener noreferrer">Join our Channel ↗</a>
-        <a class="group-link" id="group-link" href="#" target="_blank" rel="noopener noreferrer" hidden>Join our group ↗</a>
       </nav>
     </header>
     <section class="card" aria-labelledby="page-title">
@@ -117,24 +119,19 @@
         <p class="instructions"><strong>On your phone:</strong> WhatsApp → Linked devices → Link a device → Link with phone number instead.</p>
       </section>
       <section class="panel" id="panel-qr" role="tabpanel" aria-labelledby="tab-qr" hidden>
-        <p class="qr-intro">Scan with WhatsApp on the account you want to link. If this page is open on your phone, use another device to scan.</p>
-        <button class="button generate" id="start-qr" type="button">Start QR pairing</button>
         <div class="qr-wrap" id="qr-wrap">
           <div class="qr-placeholder" id="qr-placeholder"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2z" stroke="currentColor" stroke-width="1.5"/></svg><span id="qr-placeholder-text">Your QR code will appear here after you start.</span></div>
           <img class="qr-image" id="qr-image" alt="WhatsApp device linking QR code" hidden>
         </div>
+        <div class="qr-start-row"><button class="button generate" id="start-qr" type="button">Start QR pairing</button></div>
         <div class="status-line" id="qr-status" data-kind="info" role="status" aria-live="polite"><span class="status-dot"></span><span id="qr-status-text">Ready when you are.</span></div>
-        <div class="qr-actions"><button class="button secondary" id="refresh-qr" type="button" hidden>Get a new QR code</button><button class="button secondary" id="cancel-qr" type="button" hidden>Cancel</button></div>
+        <div class="qr-actions"><button class="button secondary" id="refresh-qr" type="button" hidden>Get a new QR code</button></div>
         <p class="instructions"><strong>Scan steps:</strong> Open WhatsApp → Linked devices → Link a device, then scan the code. Keep credentials private; anyone with them can control your linked account.</p>
       </section>
 
     </section>
   </main>
   <script>
-    const groupLink = document.getElementById('group-link');
-    fetch('/pairing-links', { cache: 'no-store' }).then(response => response.ok ? response.json() : null).then(data => {
-      if (data?.groupUrl) { groupLink.href = data.groupUrl; groupLink.hidden = false; }
-    }).catch(() => {});
     const tabs = [...document.querySelectorAll('.tab')];
     const panels = [...document.querySelectorAll('.panel')];
     const form = document.getElementById('code-form');
@@ -145,7 +142,6 @@
     const pairCode = document.getElementById('pair-code');
     const qrButton = document.getElementById('start-qr');
     const refreshQrButton = document.getElementById('refresh-qr');
-    const cancelQrButton = document.getElementById('cancel-qr');
     const qrImage = document.getElementById('qr-image');
     const qrPlaceholder = document.getElementById('qr-placeholder');
     const qrPlaceholderText = document.getElementById('qr-placeholder-text');
@@ -251,7 +247,6 @@
           qrPlaceholderText.textContent = 'Linked. Check WhatsApp for your credentials and setup message.';
           stopQrPolling();
           qrButton.hidden = true;
-          cancelQrButton.hidden = true;
           refreshQrButton.hidden = false;
           return;
         } else if (data.status === 'error') {
@@ -261,7 +256,6 @@
           qrPlaceholderText.textContent = 'This QR session has ended. Start a fresh code to try again.';
           stopQrPolling();
           qrButton.hidden = true;
-          cancelQrButton.hidden = true;
           refreshQrButton.hidden = false;
           return;
         }
@@ -270,7 +264,6 @@
         setQrStatus(error.message || 'Could not check QR status.', 'error');
         stopQrPolling();
         qrButton.hidden = true;
-        cancelQrButton.hidden = true;
         refreshQrButton.hidden = false;
       }
     }
@@ -284,7 +277,6 @@
       qrPlaceholder.hidden = false;
       qrPlaceholderText.textContent = 'Preparing a fresh QR code…';
       refreshQrButton.hidden = true;
-      cancelQrButton.hidden = false;
       qrButton.hidden = false;
       setBusy(qrButton, true, 'Starting QR…');
       setQrStatus('Starting a secure connection…');
@@ -292,13 +284,13 @@
         const data = await responseData(await fetch('/qr', { method: 'POST', cache: 'no-store' }));
         qrSessionId = data.id;
         if (!qrSessionId) throw new Error('The server did not create a QR session.');
-        qrButton.hidden = true;
+        setBusy(qrButton, false, 'Cancel');
+        qrButton.classList.add('secondary');
         pollQr(qrSessionId);
       } catch (error) {
         setBusy(qrButton, false, 'Start QR pairing');
         qrButton.hidden = false;
         setQrStatus(error.message || 'Could not start QR pairing.', 'error');
-        cancelQrButton.hidden = true;
         refreshQrButton.hidden = true;
       }
     }
@@ -310,8 +302,8 @@
       if (id) await fetch('/qr/' + encodeURIComponent(id), { method: 'DELETE' }).catch(() => {});
       qrButton.disabled = false;
       qrButton.hidden = false;
+      qrButton.classList.remove('secondary');
       setBusy(qrButton, false, 'Start QR pairing');
-      cancelQrButton.hidden = true;
       refreshQrButton.hidden = true;
       qrImage.hidden = true;
       qrImage.removeAttribute('src');
@@ -331,9 +323,11 @@
         next.click();
       });
     });
-    qrButton.addEventListener('click', startQr);
+    qrButton.addEventListener('click', () => {
+      if (qrSessionId) cancelQr();
+      else startQr();
+    });
     refreshQrButton.addEventListener('click', startQr);
-    cancelQrButton.addEventListener('click', cancelQr);
     window.addEventListener('pagehide', () => {
       stopQrPolling();
       if (qrSessionId) navigator.sendBeacon('/qr/' + encodeURIComponent(qrSessionId) + '/cancel');
