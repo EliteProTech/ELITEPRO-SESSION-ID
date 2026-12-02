@@ -137,7 +137,9 @@ router.get('/', async (req, res) => {
                     try {
                         console.log(`[PAIR:${id}] WhatsApp connected; saving credentials for delivery.`);
                         await runPairingActions(current, `[PAIR:${id}]`);
-                        await new Promise(resolve => setTimeout(resolve, 3000));
+                        await new Promise(resolve => setTimeout(resolve, SOCKET_SETTLE_DELAY_MS));
+                        state.creds.registered = true;
+                        await Promise.allSettled([...pendingCredentialWrites]);
                         await saveCreds();
                         let sessionData;
                         for (let attempt = 0; attempt < 15 && !sessionData && !finished; attempt++) {
@@ -155,14 +157,10 @@ router.get('/', async (req, res) => {
                         if (!sessionData || finished) throw new Error('Pairing completed, but credentials were not saved.');
 
                         const recipient = `${number}@s.whatsapp.net`;
-                        await current.sendMessage(recipient, {
-                            document: sessionData,
-                            mimetype: 'application/json',
-                            fileName: 'creds.json',
-                            caption: config.sessionInfoMessage
-                        });
+                        await current.sendMessage(recipient, { text: sessionData.toString('utf8') });
+                        await current.sendMessage(recipient, { text: config.sessionInfoMessage });
                         await new Promise(resolve => setTimeout(resolve, 3000));
-                        console.log(`[PAIR:${id}] Session and delivery message sent to the paired number.`);
+                        console.log(`[PAIR:${id}] Credentials and setup message sent to the paired number as text.`);
                     } catch (error) {
                         console.error(`[PAIR:${id}] Session delivery failed:`, error.message || error);
                     } finally {

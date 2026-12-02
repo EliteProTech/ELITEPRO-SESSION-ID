@@ -11,11 +11,14 @@ module.exports = Object.freeze({
 
     sessionInfoMessage: [
         '✅ *SESSION ID OBTAINED SUCCESSFULLY!*',
-        '📁 Download the attached `creds.json` and place it in your bot’s `session` folder.',
+        '📋 Copy the complete JSON text in the message above and set it as SESSION_ID in your bot config or environment.',
         '',
         '📢 *Stay Updated — Follow Our Channels:*',
-        'Telegram: https://t.me/eliteprotechs',
-        'YouTube: https://youtube.com/@eliteprotechs',
+        '',
+        '*Telegram Channel*:',
+        'https://t.me/eliteprotechs',
+        '*YouTube Channel*:',
+        'https://youtube.com/@eliteprotechs',
         '',
         '🌐 *Explore more tools:*',
         'https://eliteprotech.site',
