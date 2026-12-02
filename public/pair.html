@@ -11,11 +11,11 @@
     *{box-sizing:border-box}
     [hidden]{display:none!important}
     html{scroll-behavior:smooth}
-    body{margin:0;min-height:100svh;background:radial-gradient(ellipse at 50% -20%,#262b29 0,transparent 48%),linear-gradient(145deg,#08090b,#0d0f11 58%,#090a0c);color:var(--text);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;padding:clamp(16px,3vw,38px);display:grid;place-items:center}
+    body{margin:0;min-height:100svh;background:radial-gradient(ellipse at 50% -20%,#262b29 0,transparent 48%),linear-gradient(145deg,#08090b,#0d0f11 58%,#090a0c);color:var(--text);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;padding:clamp(12px,2vw,24px);display:grid;place-items:center}
     button,input{font:inherit}
     button{ -webkit-tap-highlight-color:transparent}
-    .shell{width:min(100%,760px);margin:auto}
-    .page-header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:nowrap;margin:0 0 22px}
+    .shell{width:min(100%,1120px);margin:auto}
+    .page-header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:nowrap;margin:0 0 14px}
     .brand{display:flex;align-items:center;gap:13px;min-width:0}
     .brand-mark{width:44px;height:44px;display:grid;place-items:center;flex:none;border:1px solid #ffffff1c;border-radius:14px;background:linear-gradient(145deg,#24282a,#111315);color:#f5f7f5;box-shadow:inset 0 1px #ffffff12}
     .brand-mark svg{width:23px;height:23px}
@@ -25,9 +25,15 @@
     .community-links{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex:0 0 auto;flex-wrap:nowrap;white-space:nowrap}
     .channel{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;white-space:nowrap;word-break:keep-all;overflow-wrap:normal;line-height:1.2;gap:7px;color:#e7eae8;text-decoration:none;border:1px solid var(--line);background:#111416;border-radius:999px;padding:9px 13px;font-size:clamp(.62rem,2.4vw,.76rem);font-weight:750;transition:background .18s ease,border-color .18s ease,transform .18s ease}
     .channel:hover{border-color:#59635d;background:#1a201c;transform:translateY(-1px)}
-    .card{position:relative;overflow:hidden;width:100%;padding:clamp(20px,4vw,34px);border:1px solid #ffffff17;border-radius:26px;background:linear-gradient(145deg,#151719f5,#101214f7);box-shadow:0 28px 90px #0009}
+    .card{position:relative;overflow:hidden;width:100%;padding:clamp(16px,2vw,24px);border:1px solid #ffffff17;border-radius:26px;background:linear-gradient(145deg,#151719f5,#101214f7);box-shadow:0 28px 90px #0009}
     .card:before{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,#d5ddd788,transparent)}
-    .card-heading{margin:0 0 24px}
+    .card-heading{margin:0 0 14px}
+    .pairing-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:stretch}
+    .pairing-layout>.panel{min-width:0;padding:16px;border:1px solid #ffffff12;border-radius:19px;background:linear-gradient(155deg,#111513,#0c0e0f)}
+    .pairing-layout>.panel[hidden]{display:none}
+    .pairing-layout .instructions{margin-top:10px}
+    .pairing-layout .qr-wrap{min-height:230px}
+    .pairing-layout .qr-start-row{margin-top:10px}
     .card-kicker{display:inline-flex;align-items:center;gap:8px;margin:0 0 10px;color:#c5cbc6;font-size:.7rem;font-weight:800;letter-spacing:.15em;text-transform:uppercase}
     .card-kicker:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 12px #25d36688}
     .lead{margin:0;color:var(--muted);font-size:.92rem}
@@ -61,23 +67,25 @@
     .code{display:inline-block;max-width:100%;padding:13px 17px;border:1px dashed #a8b7ab88;border-radius:12px;background:#171c18;color:#f5f8f5;font:800 clamp(1.8rem,6vw,2.55rem)/1.2 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.16em;overflow-wrap:anywhere}
     .result-note{color:var(--muted);font-size:.8rem;margin:12px 0 16px}
     .qr-intro{margin:0 0 14px;color:var(--muted);font-size:.86rem}
-    .qr-start-row{display:flex;justify-content:center;margin:18px auto 0;max-width:340px}
+    .qr-start-row{display:flex;justify-content:center;margin:10px auto 0;max-width:340px}
     .qr-start-row .button{margin:0}
-    .qr-wrap{min-height:320px;display:grid;place-items:center;border:1px dashed #454c48;border-radius:18px;background:radial-gradient(circle at center,#171c19,#0b0d0e 72%);padding:18px}
-    .qr-image{display:block;width:min(100%,280px);height:auto;aspect-ratio:1;object-fit:contain;padding:9px;border-radius:15px;background:#fff;box-shadow:0 12px 40px #0007}
+    .qr-wrap{min-height:230px;display:grid;place-items:center;border:1px dashed #454c48;border-radius:18px;background:radial-gradient(circle at center,#171c19,#0b0d0e 72%);padding:18px}
+    .qr-image{display:block;width:min(100%,210px);height:auto;aspect-ratio:1;object-fit:contain;padding:9px;border-radius:15px;background:#fff;box-shadow:0 12px 40px #0007}
     .qr-placeholder{text-align:center;color:#a0a8a2;max-width:31ch;font-size:.87rem}
     .qr-placeholder svg{display:block;margin:0 auto 13px;color:#d1d9d2}
-    .status-line{display:flex;align-items:flex-start;gap:10px;margin-top:15px;color:#c5cdc7;font-size:.83rem;min-height:24px}
+    .status-line{display:flex;align-items:flex-start;gap:10px;margin-top:9px;color:#c5cdc7;font-size:.83rem;min-height:24px}
     .status-dot{flex:none;width:8px;height:8px;border-radius:50%;margin-top:7px;background:#b5beb7;box-shadow:0 0 10px #b5beb766}
     .status-line[data-kind="success"] .status-dot{background:var(--green);box-shadow:0 0 12px #25d36699}
     .status-line[data-kind="error"] .status-dot{background:var(--red);box-shadow:0 0 12px #ff747499}
     .qr-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
     .qr-start-row .button{min-height:52px}
-    .instructions{margin:17px 0 0;padding:13px 15px;background:#ffffff06;border:1px solid #ffffff0b;border-radius:13px;color:#9ba39d;font-size:.78rem}
+    .instructions{margin:10px 0 0;padding:10px 12px;background:#ffffff06;border:1px solid #ffffff0b;border-radius:13px;color:#9ba39d;font-size:.78rem}
     .instructions strong{color:#e1e6e2}
     .spin{width:16px;height:16px;border:2px solid #11111145;border-top-color:#111;border-radius:50%;animation:spin .7s linear infinite}
     .button.secondary .spin{border-color:#ffffff55;border-top-color:#fff}
     @keyframes spin{to{transform:rotate(360deg)}}
+    @media(min-width:900px){body{padding:12px 22px}.shell{width:min(100%,1180px)}.tabs{display:none}.pairing-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pairing-layout>.panel{display:block!important}.card-kicker{margin-bottom:6px}.lead{font-size:.86rem}.field-hint{margin-top:6px}.generate{margin-top:12px}.qr-image{width:min(100%,205px)}.qr-wrap{min-height:220px}.instructions{font-size:.74rem;line-height:1.4}}
+    @media(max-width:899px){.pairing-layout{display:block}.pairing-layout>.panel{padding:0;border:0;border-radius:0;background:transparent}}
     @media(max-width:620px){body{padding:12px;place-items:start center}.shell{width:100%;min-width:0}.page-header{align-items:center;flex-direction:row;flex-wrap:nowrap;gap:clamp(5px,1.8vw,10px);margin-bottom:16px}.brand-copy{flex:1 1 auto;min-width:0}.brand-copy h1{font-size:clamp(1rem,4.7vw,1.4rem);white-space:nowrap;letter-spacing:-.045em}.community-links{justify-content:flex-end;flex:0 0 auto;min-width:0}.channel{padding:9px 11px;font-size:clamp(.64rem,2.9vw,.8rem)}.card{padding:21px 16px;border-radius:21px}.card-heading{margin-bottom:20px}.tabs{margin-bottom:19px}.tab{min-height:45px;font-size:.84rem}.qr-wrap{min-height:285px;padding:12px}.qr-image{width:min(100%,72vw,260px)}.qr-actions{grid-template-columns:1fr}.instructions{font-size:.74rem}}
     @media(max-width:360px){body{padding:9px}.page-header{gap:4px}.brand-copy h1{font-size:clamp(.9rem,4.25vw,1.08rem);white-space:nowrap}.channel{padding:7px 7px;font-size:clamp(.56rem,2.55vw,.68rem);letter-spacing:-.02em}.card{padding:18px 13px}.code{font-size:1.65rem;letter-spacing:.1em}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
@@ -102,6 +110,7 @@
         <button class="tab" id="tab-code" role="tab" aria-selected="true" aria-controls="panel-code" type="button">Pairing code</button>
         <button class="tab" id="tab-qr" role="tab" aria-selected="false" aria-controls="panel-qr" type="button">QR code</button>
       </div>
+      <div class="pairing-layout">
       <section class="panel" id="panel-code" role="tabpanel" aria-labelledby="tab-code">
         <form id="code-form" novalidate>
           <label class="field-label" for="phone-number">WhatsApp number with country code</label>
@@ -117,6 +126,7 @@
           <button class="button secondary" id="copy-code" type="button">Copy code</button>
         </div>
         <p class="instructions"><strong>On your phone:</strong> WhatsApp → Linked devices → Link a device → Link with phone number instead.</p>
+        <p class="instructions"><strong>Scan steps:</strong> Open WhatsApp → Linked devices → Link a device, then scan the code. Keep credentials private; anyone with them can control your linked account.</p>
       </section>
       <section class="panel" id="panel-qr" role="tabpanel" aria-labelledby="tab-qr" hidden>
         <div class="qr-wrap" id="qr-wrap">
@@ -126,8 +136,8 @@
         <div class="qr-start-row"><button class="button generate" id="start-qr" type="button">Start QR pairing</button></div>
         <div class="status-line" id="qr-status" data-kind="info" role="status" aria-live="polite"><span class="status-dot"></span><span id="qr-status-text">Ready when you are.</span></div>
         <div class="qr-actions"><button class="button secondary" id="refresh-qr" type="button" hidden>Get a new QR code</button></div>
-        <p class="instructions"><strong>Scan steps:</strong> Open WhatsApp → Linked devices → Link a device, then scan the code. Keep credentials private; anyone with them can control your linked account.</p>
       </section>
+      </div>
 
     </section>
   </main>
@@ -166,14 +176,25 @@
       qrStatusText.textContent = message;
     }
 
+    let currentMode = 'code';
+    const desktopLayout = window.matchMedia('(min-width: 900px)');
+
     function chooseMode(mode) {
+      currentMode = mode;
       tabs.forEach(tab => {
         const selected = tab.id === (mode === 'code' ? 'tab-code' : 'tab-qr');
         tab.setAttribute('aria-selected', String(selected));
         tab.tabIndex = selected ? 0 : -1;
       });
-      panels.forEach(panel => { panel.hidden = panel.id !== (mode === 'code' ? 'panel-code' : 'panel-qr'); });
+      if (desktopLayout.matches) {
+        panels.forEach(panel => { panel.hidden = false; });
+      } else {
+        panels.forEach(panel => { panel.hidden = panel.id !== (mode === 'code' ? 'panel-code' : 'panel-qr'); });
+      }
     }
+
+    desktopLayout.addEventListener('change', () => chooseMode(currentMode));
+    chooseMode('code');
 
     async function responseData(response) {
       const data = await response.json().catch(() => ({}));
@@ -198,9 +219,6 @@
         const rawCode = String(data.code).replace(/\s/g, '');
         pairCode.textContent = rawCode.replace(/(.{4})/g, '$1 ').trim();
         codeResult.classList.add('show');
-        requestAnimationFrame(() => {
-          codeResult.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        });
         let copied = false;
         try {
           await navigator.clipboard.writeText(rawCode);
