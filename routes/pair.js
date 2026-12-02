@@ -1,56 +1,112 @@
-const {
-    EliteProTechId,
-    removeFile,
-    generateRandomCode
-} = require('../ids');
+const { EliteProTechId } = require('./ids.js');
+const config = require('../config');
+const runPairingActions = require('./pairing-actions');
 const express = require('express');
 const fs = require('fs');
 const path = require('path');
-let router = express.Router();
-const pino = require("pino");
+const pino = require('pino');
 const {
     default: EliteProTechConnect,
     useMultiFileAuthState,
-    delay,
     fetchLatestBaileysVersion,
     makeCacheableSignalKeyStore,
     Browsers
-} = require("@whiskeysockets/baileys");
+} = require('@whiskeysockets/baileys');
 
-const sessionDir = path.join(__dirname, "session");
+const router = express.Router();
+const sessionDir = path.join(__dirname, '..', 'session');
+const activePairings = new Set();
+const MAX_ACTIVE_PAIRINGS = 10;
+const PAIRING_TIMEOUT_MS = 10 * 60 * 1000;
+const SOCKET_SETTLE_DELAY_MS = 3000;
+
+function closeSocket(socket) {
+    if (!socket) return;
+    try { socket.ev?.removeAllListeners(); } catch {}
+    try { socket.ws?.close?.(); } catch {}
+}
 
 router.get('/', async (req, res) => {
-    const id = EliteProTechId();
-    let num = req.query.number;
-    let responseSent = false;
-    let sessionCleanedUp = false;
-    
-    async function cleanUpSession() {
-        if (!sessionCleanedUp) {
-            try {
-                await removeFile(path.join(sessionDir, id));
-            } catch (cleanupError) {
-                console.error("Cleanup error:", cleanupError);
-            }
-            sessionCleanedUp = true;
-        }
+    const number = String(req.query.number || '').replace(/\D/g, '');
+    if (!/^\d{7,15}$/.test(number)) {
+        return res.status(400).json({ error: 'Provide a valid phone number with country code.' });
     }
-    
-    async function EliteProTech_PAIR_CODE() {
-        const { version } = await fetchLatestBaileysVersion();
-        console.log(version);
-        const { state, saveCreds } = await useMultiFileAuthState(path.join(sessionDir, id));
-        let isPaired = false;
+    if (activePairings.size >= MAX_ACTIVE_PAIRINGS) {
+        return res.status(429).json({ error: 'Pairing service is busy. Try again shortly.' });
+    }
+
+    const id = EliteProTechId();
+    activePairings.add(id);
+    const authDir = path.join(sessionDir, id);
+    let socket;
+    let responseSent = false;
+    let finished = false;
+    let paired = false;
+    let processingSession = false;
+    let restartAttempts = 0;
+    let restartTimer;
+    let timeout;
+    const pendingCredentialWrites = new Set();
+
+    const cleanUpSession = async () => {
         try {
-            let EliteProTech = EliteProTechConnect({
-                version,
+            await Promise.allSettled([...pendingCredentialWrites]);
+            await fs.promises.rm(authDir, {
+                recursive: true,
+                force: true,
+                maxRetries: 5,
+                retryDelay: 250
+            });
+        } catch (error) {
+            console.error(`[PAIR:${id}] Session cleanup failed:`, error.message || error);
+        }
+    };
+
+    const finish = async (removeAuth = true) => {
+        if (finished) return;
+        finished = true;
+        clearTimeout(timeout);
+        clearTimeout(restartTimer);
+        closeSocket(socket);
+        activePairings.delete(id);
+        if (removeAuth) await cleanUpSession();
+    };
+
+    const sendError = async (status, message) => {
+        if (!responseSent && !res.headersSent && !res.destroyed) {
+            responseSent = true;
+            res.status(status).json({ error: message });
+        }
+        await finish(true);
+    };
+
+    timeout = setTimeout(() => {
+        void sendError(504, 'Pairing timed out. Request a new pairing code and try again.');
+    }, PAIRING_TIMEOUT_MS);
+    timeout.unref?.();
+
+    res.once('close', () => {
+        if (!responseSent) void finish(true);
+    });
+
+    try {
+        const [{ version } = {}, auth] = await Promise.all([
+            fetchLatestBaileysVersion().catch(() => ({})),
+            useMultiFileAuthState(authDir)
+        ]);
+        if (finished) return;
+        const { state, saveCreds } = auth;
+        const logger = pino({ level: 'silent' });
+        const createSocket = () => {
+            const current = EliteProTechConnect({
+                ...(version ? { version } : {}),
                 auth: {
                     creds: state.creds,
-                    keys: makeCacheableSignalKeyStore(state.keys, pino({ level: "fatal" }).child({ level: "fatal" })),
+                    keys: makeCacheableSignalKeyStore(state.keys, logger)
                 },
                 printQRInTerminal: false,
-                logger: pino({ level: "fatal" }).child({ level: "fatal" }),
-                browser: Browsers.macOS("Safari"),
+                logger,
+                browser: Browsers.macOS('Safari'),
                 syncFullHistory: false,
                 generateHighQualityLinkPreview: true,
                 shouldIgnoreJid: jid => !!jid?.endsWith('@g.us'),
@@ -59,169 +115,108 @@ router.get('/', async (req, res) => {
                 connectTimeoutMs: 60000,
                 keepAliveIntervalMs: 30000
             });
-            
-            if (!EliteProTech.authState.creds.registered) {
-                await delay(1500);
-                num = num.replace(/[^0-9]/g, '');
-                
-                const randomCode = generateRandomCode();
-                const code = await EliteProTech.requestPairingCode(num, randomCode);
-                
-                if (!responseSent && !res.headersSent) {
-                    res.json({ code: code });
-                    responseSent = true;
-                }
-            }
-            
-            EliteProTech.ev.on('creds.update', saveCreds);
-            EliteProTech.ev.on("connection.update", async (s) => {
-                const { connection, lastDisconnect } = s;
-                
-                if (connection === "open") {
-                    isPaired = true;
-                    try {
-                     // await EliteProTech.newsletterFollow("120363287352245413@newsletter");
-                        await EliteProTech.groupAcceptInvite("Jx5g9WIAzFe4BPB3tXLzCU");
-                    } catch (error) {
-                        console.error("Newsletter/group error:", error);
-                    }
-                    
-                    await delay(50000);
-                    
-                    let sessionData = null;
-                    let attempts = 0;
-                    const maxAttempts = 15;
-                    
-                    while (attempts < maxAttempts && !sessionData) {
-                        try {
-                            const credsPath = path.join(sessionDir, id, "creds.json");
-                            if (fs.existsSync(credsPath)) {
-                                const data = fs.readFileSync(credsPath);
-                                if (data && data.length > 100) {
-                                    sessionData = data;
-                                    break;
-                                }
-                            }
-                            await delay(8000);
-                            attempts++;
-                        } catch (readError) {
-                            console.error("Read error:", readError);
-                            await delay(2000);
-                            attempts++;
-                        }
-                    }
-                    
-                    if (!sessionData) {
-                        await cleanUpSession();
-                        return;
-                    }
-                    
-                    try {
-                        await delay(5000);
-                        let sessionSent = false;
-                        let sendAttempts = 0;
-                        const maxSendAttempts = 5;
-                        let Sess = null;
 
-                        while (sendAttempts < maxSendAttempts && !sessionSent) {
-                            try {
-                                const sessionJson = JSON.parse(sessionData.toString());
-                                const formatted = JSON.stringify(sessionJson);
-
-                                Sess = await EliteProTech.sendMessage(EliteProTech.user.id, {
-                                    text: formatted
-                                });
-                                sessionSent = true;
-                            } catch (sendError) {
-                                console.error("Send error:", sendError);
-                                sendAttempts++;
-                                if (sendAttempts < maxSendAttempts) {
-                                    await delay(3000);
-                                }
-                            }
-                        }
-
-                        if (!sessionSent) {
-                            await cleanUpSession();
-                            return;
-                        }
-                        
-                        await delay(3000);
-                        
-                        let EliteProTech_TEXT = `✅ *SESSION ID OBTAINED SUCCESSFULLY!*  
-📁 Save and upload the *SESSION_ID* (text) to the \`session\` folder as \`creds.json\`, or add it to your \`.env\` file like this:  
-\`SESSION_ID=your_session_id\`
-
-📢 *Stay Updated — Follow Our Channels:*
-
-➊ *Telegram*  
-https://t.me/eliteprotechs
-
-➋ *YouTube*  
-https://youtube.com/@eliteprotechs
-
-🌐 *Explore more tools on our website:*  
-https://eliteprotech.zone.id`;
-                        
-                        try {
-                            const EliteProTechMess = {
-                                image: { url: 'https://i.ibb.co/m5nZGQ11/img-c0dmriah.jpg' },
-                                caption: EliteProTech_TEXT,
-                                contextInfo: {
-                                    mentionedJid: [EliteProTech.user.id],
-                                    forwardingScore: 5,
-                                    isForwarded: true,
-                                    forwardedNewsletterMessageInfo: {
-                                        newsletterJid: '120363287352245413@newsletter',
-                                        newsletterName: "ᴇʟɪᴛᴇᴘʀᴏ-ᴛᴇᴄʜ-ꜱᴜᴘᴘᴏʀᴛ",
-                                        serverMessageId: 143
-                                    }
-                                }
-                            };
-                            await EliteProTech.sendMessage(EliteProTech.user.id, EliteProTechMess, { quoted: Sess });
-                        } catch (messageError) {
-                            console.error("Message send error:", messageError);
-                        }
-                        
-                        await delay(2000);
-                        await EliteProTech.ws.close();
-                    } catch (sessionError) {
-                        console.error("Session processing error:", sessionError);
-                    } finally {
-                        await cleanUpSession();
-                    }
-                    
-                } else if (
-                    connection === "close" &&
-                    !isPaired &&
-                    lastDisconnect &&
-                    lastDisconnect.error &&
-                    lastDisconnect.error.output.statusCode != 401
-                ) {
-                    console.log("Reconnecting...");
-                    await delay(5000);
-                    EliteProTech_PAIR_CODE();
-                }
+            current.ev.on('creds.update', update => {
+                const write = saveCreds(update);
+                pendingCredentialWrites.add(write);
+                void write
+                    .catch(error => console.error(`[PAIR:${id}] Credential save failed:`, error.message || error))
+                    .finally(() => pendingCredentialWrites.delete(write));
             });
-            
-        } catch (err) {
-            console.error("Main error:", err);
-            if (!responseSent && !res.headersSent) {
-                res.status(500).json({ code: "Service is Currently Unavailable" });
-                responseSent = true;
+            current.ev.on('connection.update', update => handleConnectionUpdate(current, update));
+            return current;
+        };
+
+        const handleConnectionUpdate = (current, update) => {
+            if (finished || socket !== current) return;
+            const { connection, lastDisconnect } = update || {};
+            if (connection === 'open' && !processingSession) {
+                paired = true;
+                processingSession = true;
+                void (async () => {
+                    try {
+                        console.log(`[PAIR:${id}] WhatsApp connected; saving credentials for delivery.`);
+                        await runPairingActions(current, `[PAIR:${id}]`);
+                        await new Promise(resolve => setTimeout(resolve, 3000));
+                        await saveCreds();
+                        let sessionData;
+                        for (let attempt = 0; attempt < 15 && !sessionData && !finished; attempt++) {
+                            try {
+                                const credsPath = path.join(authDir, 'creds.json');
+                                if (fs.existsSync(credsPath)) {
+                                    const data = fs.readFileSync(credsPath);
+                                    if (data.length > 100) sessionData = data;
+                                }
+                            } catch (error) {
+                                console.error('[PAIR] Credential read failed:', error.message || error);
+                            }
+                            if (!sessionData) await new Promise(resolve => setTimeout(resolve, 1000));
+                        }
+                        if (!sessionData || finished) throw new Error('Pairing completed, but credentials were not saved.');
+
+                        const recipient = `${number}@s.whatsapp.net`;
+                        await current.sendMessage(recipient, {
+                            document: sessionData,
+                            mimetype: 'application/json',
+                            fileName: 'creds.json',
+                            caption: config.sessionInfoMessage
+                        });
+                        await new Promise(resolve => setTimeout(resolve, 3000));
+                        console.log(`[PAIR:${id}] Session and delivery message sent to the paired number.`);
+                    } catch (error) {
+                        console.error(`[PAIR:${id}] Session delivery failed:`, error.message || error);
+                    } finally {
+                        await finish(true);
+                    }
+                })();
             }
-            await cleanUpSession();
+
+            if (connection === 'close' && !finished && !paired) {
+                const statusCode = lastDisconnect?.error?.output?.statusCode;
+                if (Number(statusCode) === 515 && responseSent && restartAttempts < 3) {
+                    restartAttempts++;
+                    console.warn(`[PAIR:${id}] Baileys requested socket restart (515); retry ${restartAttempts}/3.`);
+                    socket = null;
+                    closeSocket(current);
+                    restartTimer = setTimeout(() => {
+                        restartTimer = null;
+                        if (finished || paired || socket) return;
+                        try {
+                            socket = createSocket();
+                        } catch (error) {
+                            console.error(`[PAIR:${id}] Socket restart failed:`, error.message || error);
+                            void finish(true);
+                        }
+                    }, 1500);
+                    restartTimer.unref?.();
+                    return;
+                }
+                const message = `Pairing connection closed${statusCode ? ` (${statusCode})` : ''}. Request a new code and retry.`;
+                console.error(`[PAIR:${id}]`, message, lastDisconnect?.error?.message || '');
+                if (!responseSent) void sendError(503, message);
+                else void finish(true);
+            }
+        };
+
+        socket = createSocket();
+
+        if (state.creds.registered) {
+            return await sendError(409, 'This pairing session is already registered. Start a new request.');
         }
-    }
-    
-    try {
-        await EliteProTech_PAIR_CODE();
-    } catch (finalError) {
-        console.error("Final error:", finalError);
-        await cleanUpSession();
-        if (!responseSent && !res.headersSent) {
-            res.status(500).json({ code: "Service Error" });
+
+        await socket.waitForSocketOpen();
+        if (finished) return;
+        await new Promise(resolve => setTimeout(resolve, SOCKET_SETTLE_DELAY_MS));
+        if (finished) return;
+        const code = await socket.requestPairingCode(number);
+        if (!code) throw new Error('Baileys did not return a pairing code.');
+        if (!responseSent && !res.headersSent && !res.destroyed) {
+            responseSent = true;
+            res.json({ code });
         }
+    } catch (error) {
+        console.error('[PAIR] Pair-code request failed:', error.message || error);
+        await sendError(503, 'Could not create a pairing code. Please retry.');
     }
 });
 
